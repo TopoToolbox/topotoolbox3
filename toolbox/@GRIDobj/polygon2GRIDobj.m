@@ -1,4 +1,4 @@
-function P = polygon2GRIDobj(DEM,MS,varargin)
+function P = polygon2GRIDobj(DEM,MS,field,options)
 
 %POLYGON2GRIDobj Convert polygon to a grid
 %
@@ -40,7 +40,7 @@ function P = polygon2GRIDobj(DEM,MS,varargin)
 % Example
 %
 %     DEM = GRIDobj('srtm_bigtujunga30m_utm11.tif');
-%     FD  = FLOWobj(DEM,'preprocess','carve');
+%     FD  = FLOWobj(DEM);
 %     D   = drainagebasins(FD);
 %     MS  = GRIDobj2polygon(D);
 %     P   = polygon2GRIDobj(D,MS,'ID');
@@ -53,11 +53,15 @@ function P = polygon2GRIDobj(DEM,MS,varargin)
 %           GRIDobj/createmask, line2GRIDobj, GRIDobj2polygon
 %
 % Author: Wolfgang Schwanghart (schwangh[at]uni-potsdam.de)
-% Date: 22. September, 2024
+% Date: 3. December, 2026
 
-
-% 2 or 3 input arguments?
-narginchk(2,inf)
+arguments
+    DEM  GRIDobj
+    MS
+    field = ''
+    options.field = ''
+    options.waitbar (1,1) = true
+end
 
 if isgeotable(MS)
     % We can do some reprojection, if required
@@ -65,55 +69,39 @@ if isgeotable(MS)
     MS = geotable2mapstruct(MS);
 end
 
-if nargin == 2
+if ~isempty(options.field)
+    field = options.field;
+end
+waitb = options.waitbar;
 
+% check field
+if isempty(field)
+    % if no field is provided, the output will be logical
     P = GRIDobj(DEM,'logical');
     writelogical = true;
     writeclass = @logical;
-    waitb = true;
-
-elseif nargin > 2
-    if nargin == 3
-        field = varargin{1};
-        waitb = true;
-    else
-        % Use input parser
-        p = inputParser;
-        p.FunctionName = 'polygon2GRIDobj';
-        addParameter(p,'field','',@(x) isfield(MS,x) || isempty(x))
-        addParameter(p,'waitbar',true)
-        parse(p,varargin{:})
-
-        field = p.Results.field;
-        waitb = p.Results.waitbar;
+else
+    if ~isfield(MS,field)
+        error('TopoToolbox:wronginput',['Field ' field ' not found.'])
     end
 
-    if isempty(field)
+    % check the class of the field
+    cl = class(MS(1).(field));
+    P  = GRIDobj(DEM,cl);
 
-        P = GRIDobj(DEM,'logical');
-        writelogical = true;
-        writeclass = @logical;
-    
-    else
-
-        % check the class of the field
-        cl = class(MS(1).(field));
-        P  = GRIDobj(DEM,cl);
-
-        writelogical = false;
-        switch cl
-            case {'double','single'}
-                % If double or single, start out with all values in the raster
-                % set to nan
-                P = P*nan(1,cl);
-            case 'logical'
-                % If logical, then all pixels are false
-                writelogical = true;
-        end
-        writeclass = @(x) cast(x,cl);
+    writelogical = false;
+    switch cl
+        case {'double','single'}
+            % If double or single, start out with all values in the raster
+            % set to nan
+            P = P*nan(1,cl);
+        case 'logical'
+            % If logical, then all pixels are false
+            writelogical = true;
     end
-
+    writeclass = @(x) cast(x,cl);
 end
+
 
 % get DEM coordinates
 [X,Y] = getcoordinates(DEM);
