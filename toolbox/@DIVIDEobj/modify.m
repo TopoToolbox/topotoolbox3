@@ -1,29 +1,60 @@
 function D2 = modify(D,DEM,FD,varargin)
-%modify Modify a DIVIDEobj by mask, order, distance, or selection
+%MODIFY Modify a DIVIDEobj by mask, order, distance, or selection
 %
 % Syntax
-%   D2 = modify(D,DEM,FD,'reach',[id1 id2])
-%   D2 = modify(D,DEM,FD,'mask',M)
-%   D2 = modify(D,DEM,FD,'distance',500)
-%   D2 = modify(D,DEM,FD,'distance',[500 2000])
-%   D2 = modify(D,DEM,FD,'order','>=3')
-%   D2 = modify(D,DEM,FD,'interactive','reachselect')
-%   D2 = modify(D,DEM,FD,'interactive','polyselect')
-%   D2 = modify(D,DEM,FD,'interactive','rectselect')
-%   D2 = modify(D,DEM,FD,'interactive','ellipseselect')
 %
-% Options
-%   'reach'        two DIVIDEobj grid indices defining a connected reach
-%   'mask'         logical mask, same size as DEM.Z. 
-%   'order'        scalar or expression, e.g. 3, '>=3', '==2'
-%   'distance'     scalar threshold or [min max] interval
-%   'interactive'  'reachselect', 'polyselect', 'rectselect', 'ellipseselect'
-%   'mode'         'single' or 'multi', used by reachselect
-%   'plot'         show the final result over the DEM hillshade (default: true)
+%     D2 = modify(D,DEM,FD,'reach',[id1 id2])
+%     D2 = modify(D,DEM,FD,'mask',M)
+%     D2 = modify(D,DEM,FD,'distance',500)
+%     D2 = modify(D,DEM,FD,'distance',[500 2000])
+%     D2 = modify(D,DEM,FD,'order','>=3')
+%     D2 = modify(D,DEM,FD,'interactive','reachselect')
+%     D2 = modify(D,DEM,FD,'interactive','polyselect')
+%     D2 = modify(D,DEM,FD,'interactive','rectselect')
+%     D2 = modify(D,DEM,FD,'interactive','ellipseselect')
+%
+% Description
+%
+%     modify changes the geometry of a divide network to meet
+%     different user-defined criteria. 
+%
+% Input arguments
+%
+%     D     DIVIDEobj
+%     DEM   digital elevation model (GRIDobj)
+%     FD    FLOWobj
+%
+%     Parameter name/value pairs
+%
+%     'reach'        two DIVIDEobj grid indices defining a connected reach
+%     'mask'         logical mask, same size as DEM.Z. 
+%     'order'        scalar or expression, e.g. 3, '>=3', '==2'
+%     'distance'     scalar threshold or [min max] interval
+%     'interactive'  'reachselect', 'polyselect', 'rectselect', 'ellipseselect'
+%     'mode'         'single' or 'multi', used by reachselect
+%     'plot'         show the final result over the DEM hillshade (default: true)
+%
+% Output arguments
+%
+%     D2    DIVIDEobj  
 %
 % Notes
-%   To avoid connections across valley bottoms, shrink D before
-%   interactive/reachselect selection.
+%
+%     To avoid connections across valley bottoms, shrink D before
+%     interactive/reachselect selection.
+%
+% Example
+%
+%     DEM = GRIDobj('srtm_bigtujunga30m_utm11.tif');
+%     FD  = FLOWobj(DEM);
+%     ST  = STREAMobj(FD,flowacc(FD)>1000);
+%     D   = DIVIDEobj(FD,ST);
+%     D2  = modify(D,DEM,FD,'order',">2");
+%
+%     subplot(1,2,1)
+%     plot(divorder(D))
+%     subplot(1,2,2)
+%     plot(D2)
 %
 % See also: GRIDobj, STREAMobj, DIVIDEobj, STREAMobj/modify
 %
