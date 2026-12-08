@@ -83,7 +83,7 @@ To see a list of all object methods (there are more functions available), see [t
 
 When you use TopoToolbox in your work, please reference following publication:
 
-Kearney, W.S., Aarnau, G., Bringezu, T., Dietze, M., Gailleton, B., Lamprecht, A.-L., Lenz, K., Ott, R., Scherler, D., Steer, P., Schwanghart, W. (2026): TopoToolbox 3, a laboratory for quantitative geomorphology, **Earth Surface Dynamics**, 14, 865–885. [DOI: 10.5194/esurf-14-865-2026](http://dx.doi.org/10.5194/esurf-14-865-2026)
+- Kearney, W.S., Aarnau, G., Bringezu, T., Dietze, M., Gailleton, B., Lamprecht, A.-L., Lenz, K., Ott, R., Scherler, D., Steer, P., Schwanghart, W. (2026): TopoToolbox 3, a laboratory for quantitative geomorphology, **Earth Surface Dynamics**, 14, 865–885. [DOI: 10.5194/esurf-14-865-2026](http://dx.doi.org/10.5194/esurf-14-865-2026)
 
 If you are using older versions of TopoToolbox, then please refer to any of these papers:
 
