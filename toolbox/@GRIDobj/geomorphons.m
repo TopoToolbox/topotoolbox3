@@ -65,28 +65,23 @@ function [FORMS,PATTERNS] = geomorphons(DEM,lookup,options)
 %     Jasiewicz, J. and Stepinski, T. F. (2013). Geomorphons - a pattern
 %     recognition approach to classification and mapping of landforms.
 %     Geomorphology 182, 147-156. doi:10.1016/j.geomorph.2012.11.005
+%
+% Author: Richard Ott (r.f.ott@uva.nl) with the help of GitHub Co-Pilot
+% Date: 09-12-2026
 
 arguments
     DEM GRIDobj
-    lookup {mustBeNumeric,mustBeReal,mustBeFinite} = []
+    lookup (1,1) {mustBeNumeric,mustBeReal,mustBeFinite,mustBePositive} = 10*DEM.cellsize
     options.skip (1,1) {mustBeNumeric,mustBeReal,mustBeFinite,mustBeNonnegative} = 0
     options.flat (1,1) {mustBeNumeric,mustBeReal,mustBeFinite,mustBeNonnegative,mustBeLessThan(options.flat,90)} = 1
-    options.comparison {mustBeTextScalar} = 'grass'
+    options.comparison {mustBeTextScalar,mustBeMember(options.comparison,{'grass','original'})} = 'grass'
 end
 
-if isempty(lookup)
-    lookup = 10*DEM.cellsize;
-end
-validateattributes(lookup,{'numeric'},{'real','scalar','finite','positive'},'GRIDobj/geomorphons','lookup');
-comparison = validatestring(options.comparison,{'grass','original'},'GRIDobj/geomorphons','comparison');
-
+comparison = options.comparison;
 cs = DEM.cellsize;
 validateattributes(cs,{'numeric'},{'real','scalar','finite','positive'},'GRIDobj/geomorphons','cellsize');
-if isa(DEM.georef,'map.rasterref.GeographicCellsReference') || ...
-        isa(DEM.georef,'map.rasterref.GeographicPostingsReference') || isGeographic(DEM)
-    error('TopoToolbox:geomorphons:GeographicCoordinates', ...
-        'Project the DEM to a planar coordinate system before calculating geomorphons.');
-end
+
+
 lookup = double(lookup);
 skip = double(options.skip);
 diagonal = sqrt(2)*double(cs);
