@@ -30,8 +30,8 @@ function OUT = toposhielding(DEM,varargin)
 % Input arguments
 %
 %     DEM       digital elevation model (GRIDobj)
-%     dphi      horizontal angular increment (default=5°)
-%     dtheta    vertical angular increment (default=5°)
+%     dphi      horizontal angular increment (default=5Â°)
+%     dtheta    vertical angular increment (default=5Â°)
 %
 % Output arguments
 %
@@ -59,15 +59,15 @@ function OUT = toposhielding(DEM,varargin)
 % References: 
 % Codilean, A. T. (2008), Calculation of the cosmogenic nuclide production
 % topographic shielding scaling factor for large areas using DEMs, Earth
-% Surface Processes and Landforms, 31, 785–794.
+% Surface Processes and Landforms, 31, 785â€“794.
 % 
 % Dunne, J., D. Elmore, and P. Muzikar (1999), Scaling factors for the 
 % rates of production of cosmogenic nuclides for geometric shielding and 
 % attenuation at depth on sloped surfaces, Geomorphology, 27, 3-11.
 % 
 % Schwanghart,W., and D. Scherler (2014), Short Communication: TopoToolbox
-% 2 – MATLAB-based software for topographic analysis and modeling in Earth
-% surface sciences, Earth Surf. Dynam., 2, 1–7, doi:10.5194/esurf-2-1-2014.
+% 2 â€“ MATLAB-based software for topographic analysis and modeling in Earth
+% surface sciences, Earth Surf. Dynam., 2, 1â€“7, doi:10.5194/esurf-2-1-2014.
 
 
 % Parse inputs
@@ -84,7 +84,7 @@ dtheta = p.Results.dtheta;
 
 A = aspect(DEM);
 A.Z = deg2rad(A.Z); % aspect in radians
-G = gradient8(DEM,'rad'); % slopes in radians
+G = gradient8(DEM,'radian'); % slopes in radians
 
 OUT = uint8(zeros(DEM.size));
 OUT = repmat(OUT,[1,1,length(0:dphi:359.99)]); % might be large depending on DEM
