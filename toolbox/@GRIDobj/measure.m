@@ -56,6 +56,7 @@ arguments
     options.showhelp (1,1) = true
     options.position = getDefaultPosition(DEM)
     options.water = []
+    options.lithstack = []
 end
 
 [X,Y] = getcoordinates(DEM);
@@ -80,9 +81,14 @@ end
 hax = gca;
 hf  = gcf;
 
+% images shouldn't take clicks
+set(findobj(hax,'Type','image'),'HitTest','off','PickableParts','none');
+
 title('')
 h = drawpolyline("Parent",hax,"Position",options.position,...
-    "DrawingArea",[min(X) min(Y) max(X)-min(X) max(Y)-min(Y)]);
+    "DrawingArea",[min(X) min(Y) max(X)-min(X) max(Y)-min(Y)],...
+    "Selected",true,"InteractionsAllowed","all","MarkerSize",8,...
+    "LineWidth",1.5);
 
 htext = [];
 htextedge = [];
@@ -121,7 +127,12 @@ nrnodes       = size(h.Position,1);
 showedgetext  = nrnodes < 5;
 
 
-addlistener(h,'MovingROI',@(src,evt) getinfo(src,evt));
+% addlistener(h,'MovingROI',@(src,evt) getinfo(src,evt));
+lis = addlistener(h,'MovingROI',  @(src,evt) getinfo(src,evt));
+lis(2) = addlistener(h,'ROIMoved',    @(src,evt) getinfo(src,evt));
+lis(3) = addlistener(h,'VertexAdded', @(src,evt) getinfo(src,evt));
+lis(4) = addlistener(h,'VertexDeleted',@(src,evt) getinfo(src,evt));
+
 hf.WindowKeyPressFcn = @toggleview;
 
 getinfo(h);
@@ -232,6 +243,10 @@ end
         % TOGGLEVIEW callback for key press
         % iptcallback(varargin{:});
         switch event.Character
+            case 'f'
+                % flip line
+                h.Position = flipud(h.Position);
+                getinfo(h);
             case 't'
                 showpointtext = ~showpointtext;
                 getinfo(h);
@@ -244,6 +259,7 @@ end
                 zoom(2/3);
             case 'r'
                 h.Position = options.position;
+                getinfo(h)
                 % setPosition(h,options.position);
             case 'l'
                 zoomtoroi  
@@ -255,6 +271,12 @@ end
                 if ~isempty(options.water)
                     [~,zw] = demprofile(options.water,n,posn(:,1),posn(:,2));
                 end
+				if ~isempty(options.lithstack)
+				    C = lithstack2cell(options.lithstack);
+					[~,C] = cellfun(@(x) demprofile(x,n,posn(:,1),posn(:,2)),C,...
+									'UniformOutput',false);
+                    zl = horzcat(C{:});
+				end
                 posfig = get(hf,'OuterPosition');
                 
                 hfprofile = figure('OuterPosition',posfig.*[1 1 .5 .5]);
@@ -264,6 +286,10 @@ end
                 if ~isempty(options.water)
                     plot(ax,dn,z+zw,'b');
                 end
+                if ~isempty(options.lithstack)
+                    plot(ax,dn,min(zl,z),'k');
+                end
+
                 plot(ax,cumsum([0;segdist(:)]),elev,'sr');
                 hold off
                 xlabel('distance [m]');
@@ -302,6 +328,7 @@ end
                'o: zoom out \n' ...
                'i: zoom in \n' ...
                'l: zoom to polyline \n' ...
+               'f: flip line \n' ...
                'p: plot profile \n' ...
                's: export profile to workspace \n' ...
                'r: reset \n' ...
