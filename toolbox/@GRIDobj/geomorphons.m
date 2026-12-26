@@ -1,4 +1,4 @@
-function [FORMS,PATTERNS] = geomorphons(DEM,lookup,options)
+function [FORMS,PATTERNS,FORMNAMES] = geomorphons(DEM,lookup,options)
 %GEOMORPHONS Classify landforms using line-of-sight-based geomorphons
 %
 % Syntax
@@ -7,6 +7,7 @@ function [FORMS,PATTERNS] = geomorphons(DEM,lookup,options)
 %     FORMS = geomorphons(DEM,lookup)
 %     [FORMS,PATTERNS] = geomorphons(DEM,lookup,'skip',skip,'flat',flat)
 %     FORMS = geomorphons(DEM,lookup,'comparison','original')
+%     [FORMS,PATTERNS,FORMNAMES] ...
 %
 % Description
 %
@@ -53,6 +54,8 @@ function [FORMS,PATTERNS] = geomorphons(DEM,lookup,options)
 %               ternary codes (0 to 6560). The lowest base-3 code among
 %               all rotations and reflections is used, with digits 0, 1,
 %               and 2 representing lower, flat, and higher respectively.
+%     FORMNAMES optional cell array, containing the class names (see output
+%               FORMS)
 %
 % Example
 %
@@ -162,14 +165,14 @@ end
 
 % Rows count lower directions and columns count higher directions.
 formsLookup = [1 1 1 8 8 9 9 9 10;
-          1 1 8 8 8 9 9 9 0;
-          1 4 6 6 7 7 9 0 0;
-          4 4 6 6 6 7 0 0 0;
-          4 4 5 6 6 0 0 0 0;
-          3 3 5 5 0 0 0 0 0;
-          3 3 3 0 0 0 0 0 0;
-          3 3 0 0 0 0 0 0 0;
-          2 0 0 0 0 0 0 0 0];
+               1 1 8 8 8 9 9 9 0;
+               1 4 6 6 7 7 9 0 0;
+               4 4 6 6 6 7 0 0 0;
+               4 4 5 6 6 0 0 0 0;
+               3 3 5 5 0 0 0 0 0;
+               3 3 3 0 0 0 0 0 0;
+               3 3 0 0 0 0 0 0 0;
+               2 0 0 0 0 0 0 0 0];
 forms = formsLookup(sub2ind([9 9],negative+1,positive+1));
 forms(~valid) = NaN;
 FORMS = DEM;
@@ -190,4 +193,10 @@ if nargout > 1
     PATTERNS.name = 'geomorphon patterns';
     PATTERNS.zunit = '';
 end
+
+if nargout > 2
+    FORMNAMES = {'flat', 'peak', 'ridge', 'shoulder', 'spur', 'slope', ...
+         'hollow', 'footslope', 'valley', 'pit'};
+end
+
 end
